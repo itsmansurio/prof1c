@@ -93,7 +93,9 @@ details.grid summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
 @keyframes qback{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 .why,#after{animation:fade .2s ease-out}@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
 details.set{gap:0}
-details.set>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.95rem;min-height:28px}
+details.set>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.sumtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.95rem;min-height:28px}
+details.set .stats b.ok{color:var(--ok)} details.set .stats b.bad{color:var(--bad)}
 details.set>summary::-webkit-details-marker{display:none}
 .chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;flex:none}
 details.set[open] .chev{transform:rotate(-135deg)}
@@ -120,6 +122,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
   .nav #go{flex:1}
   .nav .sp{display:none}
   details.grid{padding-bottom:12px}
+  details.set .stats{gap:4px 12px;font-size:.84rem}
 }
 @media (max-width:370px){.nav{gap:6px}.nav .btn{padding:12px 8px;font-size:.86rem}.nav #bk{min-width:40px}}
 .upd{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top,0px));z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--fg);color:var(--bg);padding:10px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:760px;margin:0 auto}
@@ -133,7 +136,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
   </header>
 
   <details class="panel set" id="setp">
-    <summary><span id="sum">Настройки</span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><div class="sumtop"><span id="sum">Настройки</span><span class="chev" aria-hidden="true"></span></div><div class="stats" id="stats"></div><div class="bar" id="bar" aria-hidden="true"></div></summary>
     <div class="setin">
     <label class="lbl" for="sec">Раздел</label>
     <select id="sec"></select>
@@ -146,8 +149,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
       <button class="chip" data-m="solved" aria-pressed="false">Решённые</button>
       <button class="chip" data-m="exam" aria-pressed="false">Экзамен 14 / 30 мин</button>
     </div>
-    <div class="bar" id="bar" aria-hidden="true"></div>
-    <div class="row"><div class="stats" id="stats"></div><span class="acts"><button class="btn ghost small" id="syncBtn">Перенос прогресса</button><button class="btn ghost small" id="resetBtn">Начать всё сначала</button></span></div>
+    <div class="row"><span class="acts"><button class="btn ghost small" id="syncBtn">Перенос прогресса</button><button class="btn ghost small" id="resetBtn">Начать всё сначала</button></span></div>
     <div class="reset" id="resetBox" hidden><span>Стереть прогресс?</span><button class="btn danger small" id="resetAll">Все разделы</button><button class="btn ghost small" id="resetSec">Только этот раздел</button><button class="btn ghost small" id="resetNo">Отмена</button></div>
     <div class="sync" id="syncBox" hidden>
       <p class="sub">Чтобы перенести прогресс на другое устройство: скопируй код здесь и вставь его там в поле ниже. Ответы с кода заменят ответы на этом устройстве только по тем вопросам, что есть в коде.</p>
@@ -180,10 +182,10 @@ function fillSections(){
 function renderStats(){
   const p=pool();let ok=0,bad=0;p.forEach(q=>{const h=hist[q.id];if(h===1)ok++;else if(h===0)bad++});
   const n=p.length,left=n-ok-bad;
-  $("stats").innerHTML=`<span>Верно <b>${ok}</b></span><span>Ошибки <b>${bad}</b></span><span>Не решено <b>${left}</b></span><span>Всего <b>${n}</b></span>`;
+  $("stats").innerHTML=`<span>Верно <b class="ok">${ok}</b></span><span>Ошибки <b class="bad">${bad}</b></span><span>Не решено <b>${left}</b></span><span>Всего <b>${n}</b></span>`;
   $("bar").innerHTML=`<i style="width:${ok/n*100}%;background:var(--ok)"></i><i style="width:${bad/n*100}%;background:var(--bad)"></i>`;
   $("modes").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.m===mode));
-  const mn=$("modes").querySelector(`[data-m="${mode}"]`);$("sum").textContent=`${sec==="all"?"Все разделы":"Раздел "+sec} · ${mn?mn.textContent:""} · ${ok}/${n}`;}
+  const mn=$("modes").querySelector(`[data-m="${mode}"]`);$("sum").textContent=`${sec==="all"?"Все разделы":"Раздел "+sec} · ${mn?mn.textContent:""}`;}
 function start(){
   clearInterval(timerId);exam=null;const p=pool();
   if(mode==="order")queue=p.slice();
@@ -320,7 +322,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{Q=d;fillSections();start()})
 
 <div class="upd" id="upd" hidden><span>Есть новая версия тренажёра</span><button class="btn small" id="updGo">Обновить</button></div>
 <script>
-const APPVER="cdbed512";
+const APPVER="46fa8fc5";
 // Полное обновление: стереть кэш приложения и перезагрузить. Прогресс (localStorage) не трогаем.
 async function hardUpdate(){try{const r=await navigator.serviceWorker?.getRegistrations?.();if(r)await Promise.all(r.map(x=>x.unregister()));
   const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace("./?v="+Date.now())}
