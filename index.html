@@ -122,6 +122,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
   details.grid{padding-bottom:12px}
 }
 @media (max-width:370px){.nav{gap:6px}.nav .btn{padding:12px 8px;font-size:.86rem}.nav #bk{min-width:40px}}
+.upd{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top,0px));z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--fg);color:var(--bg);padding:10px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:760px;margin:0 auto}
 </style>
 
 </head><body>
@@ -317,5 +318,19 @@ fetch("data.json").then(r=>r.json()).then(d=>{Q=d;fillSections();start()})
  .catch(()=>{$("card").innerHTML='<p class="qtext">Не удалось загрузить вопросы. Обновите страницу.</p>'});
 </script>
 
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+<div class="upd" id="upd" hidden><span>Есть новая версия тренажёра</span><button class="btn small" id="updGo">Обновить</button></div>
+<script>
+const APPVER="cdbed512";
+// Полное обновление: стереть кэш приложения и перезагрузить. Прогресс (localStorage) не трогаем.
+async function hardUpdate(){try{const r=await navigator.serviceWorker?.getRegistrations?.();if(r)await Promise.all(r.map(x=>x.unregister()));
+  const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace("./?v="+Date.now())}
+async function checkUpd(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
+  if(v!==APPVER){$("upd").hidden=false;return true}if(manual){const m=$("updMsg");if(m)m.textContent="У тебя последняя версия."}}catch(e){if(manual){const m=$("updMsg");if(m)m.textContent="Нет интернета, проверить нельзя."}}return false}
+(function(){const a=document.querySelector(".acts");if(a){const b=document.createElement("button");b.className="btn ghost small";b.id="updBtn";b.textContent="Обновить приложение";a.appendChild(b);
+  const m=document.createElement("span");m.className="hint";m.id="updMsg";a.appendChild(m);
+  b.onclick=async()=>{$("updMsg").textContent="Проверяю…";if(!(await checkUpd(true)))return;hardUpdate()}}
+  $("updGo").onclick=hardUpdate;
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});
+  checkUpd(false);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd(false)});})();
+</script>
 </body></html>
