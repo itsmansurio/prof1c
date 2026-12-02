@@ -102,7 +102,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
 .setin{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .sync{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.sync textarea{width:100%;font:.8rem var(--mono);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical}
+.sync textarea{width:100%;font:16px var(--mono);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical}
 .opt,.btn,.chip,.cell{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (hover:none){.keys{display:none}.opt:hover:not(:disabled){border-color:var(--line)}}
 @media (max-width:640px){
@@ -155,7 +155,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
       <p class="sub">Чтобы перенести прогресс на другое устройство: скопируй код здесь и вставь его там в поле ниже. Ответы с кода заменят ответы на этом устройстве только по тем вопросам, что есть в коде.</p>
       <div class="row"><button class="btn small" id="syncCopy">Скопировать мой код</button><span class="hint" id="syncMsg"></span></div>
       <textarea id="syncIn" rows="3" placeholder="Вставь сюда код с другого устройства" spellcheck="false" autocomplete="off"></textarea>
-      <div class="row"><button class="btn small" id="syncLoad">Загрузить код</button><button class="btn ghost small" id="syncNo">Закрыть</button></div>
+      <div class="row"><span class="acts"><button class="btn small" id="syncPaste">Вставить из буфера и загрузить</button><button class="btn ghost small" id="syncLoad">Загрузить из поля</button></span><button class="btn ghost small" id="syncNo">Закрыть</button></div>
     </div>
     </div>
   </details>
@@ -314,6 +314,8 @@ $("syncLoad").onclick=()=>{const v=$("syncIn").value.trim();if(!v)return;
   if(v===expCode()){$("syncMsg").textContent="Это код этого же устройства, менять нечего.";return}
   const n=impCode(v);if(n<0){$("syncMsg").textContent="Код не распознан. Скопируй его целиком.";return}
   save();$("syncIn").value="";$("syncMsg").textContent=`Готово: загружено ответов ${n}.`;start()};
+$("syncPaste").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t||!t.trim()){$("syncMsg").textContent="Буфер пуст. Сначала скопируй код.";return}
+  $("syncIn").value=t.trim();$("syncLoad").click()}catch(e){$("syncMsg").textContent="Браузер не дал прочитать буфер. Вставь код в поле и нажми «Загрузить из поля».";$("syncIn").focus()}};
 $("setp").open=window.matchMedia("(min-width:641px)").matches;
 load();
 fetch("data.json").then(r=>r.json()).then(d=>{Q=d;fillSections();start()})
@@ -322,7 +324,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{Q=d;fillSections();start()})
 
 <div class="upd" id="upd" hidden><span>Есть новая версия тренажёра</span><button class="btn small" id="updGo">Обновить</button></div>
 <script>
-const APPVER="46fa8fc5";
+const APPVER="4a9d5f31";
 // Полное обновление: стереть кэш приложения и перезагрузить. Прогресс (localStorage) не трогаем.
 async function hardUpdate(){try{const r=await navigator.serviceWorker?.getRegistrations?.();if(r)await Promise.all(r.map(x=>x.unregister()));
   const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace("./?v="+Date.now())}
