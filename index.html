@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0b6e75">
 <link rel="preload" href="data.json" as="fetch" crossorigin>
-<title>Тренажёр 1С:Профессионал</title>
+<title>Тренажер 1С:Профессионал</title>
 <style>
 /* Layout: одна узкая колонка; сверху выбор раздела и режима, ниже карточка вопроса */
 :root{
@@ -131,7 +131,7 @@ details.set[open] .chev{transform:rotate(-135deg)}
 </head><body>
 <div class="wrap">
   <header>
-    <h1>Тренажёр 1С:Профессионал</h1>
+    <h1>Тренажер 1С:Профессионал</h1>
     <p class="sub">993 вопроса из комплекта по платформе 8.3. Выбери ответ, нажми «Ответить» - сразу увидишь, верно или нет и почему.</p>
   </header>
 
@@ -144,12 +144,12 @@ details.set[open] .chev{transform:rotate(-135deg)}
     <div class="modes" id="modes">
       <button class="chip" data-m="random" aria-pressed="true">Вперемешку</button>
       <button class="chip" data-m="order" aria-pressed="false">По порядку</button>
-      <button class="chip" data-m="new" aria-pressed="false">Ещё не решённые</button>
+      <button class="chip" data-m="new" aria-pressed="false">Еще не решенные</button>
       <button class="chip" data-m="wrong" aria-pressed="false">Мои ошибки</button>
-      <button class="chip" data-m="solved" aria-pressed="false">Решённые</button>
+      <button class="chip" data-m="solved" aria-pressed="false">Решенные</button>
       <button class="chip" data-m="exam" aria-pressed="false">Экзамен 14 / 30 мин</button>
     </div>
-    <div class="row"><span class="acts"><button class="btn ghost small" id="syncBtn">Перенос прогресса</button><button class="btn ghost small" id="resetBtn">Начать всё сначала</button></span></div>
+    <div class="row"><span class="acts"><button class="btn ghost small" id="syncBtn">Перенос прогресса</button><button class="btn ghost small" id="resetBtn">Начать все сначала</button></span></div>
     <div class="reset" id="resetBox" hidden><span>Стереть прогресс?</span><button class="btn danger small" id="resetAll">Все разделы</button><button class="btn ghost small" id="resetSec">Только этот раздел</button><button class="btn ghost small" id="resetNo">Отмена</button></div>
     <div class="sync" id="syncBox" hidden>
       <p class="sub">Чтобы перенести прогресс на другое устройство: скопируй код здесь и вставь его там в поле ниже. Ответы с кода заменят ответы на этом устройстве только по тем вопросам, что есть в коде.</p>
@@ -203,7 +203,7 @@ function examSet(p){ // по одному вопросу из каждого р�
 function tick(){if(!exam)return;const t=Math.max(0,exam.end-Date.now());const el=$("timer");
   if(el){const m=Math.floor(t/60000),s=Math.floor(t/1000)%60;el.textContent=`${m}:${String(s).padStart(2,"0")}`;el.classList.toggle("low",t<5*60e3)}
   if(t<=0)finishExam();}
-const REF=/(\d\s*(и|,|или)\s*\d)|ответ\S*\s+\d|вариант\S*\s+\d|все (перечисленн|ответ|вариант)|нет (правильн|верн)|ни один|все выше|вышеперечисл|оба|\bвсе верн/i;
+const REF=/(\d\s*(и|,|или)\s*\d)|ответ\S*\s+\d|вариант\S*\s+\d|все (перечисленн|ответ|вариант)|нет (правильн|верн)|ни один|все выше|вышеперечисл|оба|\bвсе верн|верн\S*\s+(перв|втор|трет|четв|пят|все)|(перв|втор|трет|четв)\S*\s*(и|,)\s*(втор|трет|четв|пят)|перечисленн|вышеуказанн|указанные ответы|утверждения верны/i;
 function permFor(k){const q=queue[k];if(!sess[k])sess[k]={};const r=sess[k];
   if(!r.perm){const idx=q.o.map((_,i)=>i);r.perm=q.o.some(o=>REF.test(o))?idx:shuffle(idx)}return r.perm}
 function cellCls(k){const r=sess[k];let c="cell";
@@ -217,12 +217,12 @@ function cellsHtml(a,b,t){let h="";for(let k=a;k<b;k++)h+=`<button class="${cell
 let gridOpen=false;
 function show(){
   const c=$("card");c.dataset.ask="";topScroll();
-  if(!queue.length){c.innerHTML=`<p class="qtext">${mode==="wrong"?"Ошибок в этом разделе нет.":mode==="solved"?"Верно решённых вопросов в этом разделе пока нет.":"Все вопросы раздела уже решены."}</p><div class="row"><button class="btn" id="re">Пройти раздел заново</button></div>`;
+  if(!queue.length){c.innerHTML=`<p class="qtext">${mode==="wrong"?"Ошибок в этом разделе нет.":mode==="solved"?"Верно решенных вопросов в этом разделе пока нет.":"Все вопросы раздела уже решены."}</p><div class="row"><button class="btn" id="re">Пройти раздел заново</button></div>`;
     $("re").onclick=()=>{mode="random";start()};return}
   if(pos>=queue.length){if(exam)return examEnd();
     const done=sess.filter(r=>r&&r.i!=null),ok=done.filter(r=>r.ok).length,sk=sess.filter(r=>!r||r.i==null).length;
     c.innerHTML=`<p class="result">Круг пройден</p><p class="sub">За этот круг: верно ${ok} из ${done.length}${sk?`, пропущено ${sk}`:""}.</p>
-    <div class="row"><button class="btn ghost" id="bk">Назад</button>${sk?`<button class="btn ghost" id="toSkip">К пропущенным</button>`:""}<button class="btn" id="again">Ещё раз</button></div>`;
+    <div class="row"><button class="btn ghost" id="bk">Назад</button>${sk?`<button class="btn ghost" id="toSkip">К пропущенным</button>`:""}<button class="btn" id="again">Еще раз</button></div>`;
     $("again").onclick=start;$("bk").onclick=back;
     if(sk)$("toSkip").onclick=()=>{dir=1;pos=sess.findIndex(r=>!r||r.i==null);show()};return}
   const q=queue[pos],perm=permFor(pos),r=sess[pos],done=r.i!=null&&!exam;
@@ -324,7 +324,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{Q=d;fillSections();start()})
 
 <div class="upd" id="upd" hidden><span>Есть новая версия тренажёра</span><button class="btn small" id="updGo">Обновить</button></div>
 <script>
-const APPVER="4a9d5f31";
+const APPVER="0d0b8c6b";
 // Полное обновление: стереть кэш приложения и перезагрузить. Прогресс (localStorage) не трогаем.
 async function hardUpdate(){try{const r=await navigator.serviceWorker?.getRegistrations?.();if(r)await Promise.all(r.map(x=>x.unregister()));
   const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace("./?v="+Date.now())}
